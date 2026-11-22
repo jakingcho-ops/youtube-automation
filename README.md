@@ -8,9 +8,10 @@
 - `00-shared/`: 공통 자료 사용 기준과 음악 안내
 - `01-episodes/`: 영상별 기획·장면 목록·출처·편집 기록
 - `01-episodes/각 영상/media/`: 로컬 사진과 AI 장면. 저장소에 올리지 않습니다.
-- `01-episodes/각 영상/output/`: 로컬 영상 결과물. 저장소에 올리지 않습니다.
+- `01-episodes/각 영상/output/`: 영상 결과물. 최종본 `final.mp4` 또는 `final-published.mp4`만 GitHub에 올리고, 중간 수정본은 컴퓨터에만 둡니다.
 - `99-archive/unclassified/`: 어느 영상에 속하는지 확인이 필요한 자료
 - `.env`: API 키 등 비밀 설정. 저장소에 올리지 않습니다.
+- 최종 영상은 Git LFS로 관리합니다. 내려받을 때 Git LFS가 필요합니다.
 
 ## 자료 사용 원칙
 

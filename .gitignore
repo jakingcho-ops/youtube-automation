@@ -8,6 +8,8 @@ alhambra-free-media/
 kimbell-free-media/
 runtime/
 01-episodes/*/media/
-01-episodes/*/output/
+01-episodes/*/output/*
+!01-episodes/*/output/final.mp4
+!01-episodes/*/output/final-published.mp4
 00-shared/music/*.flac
 *.tmp
