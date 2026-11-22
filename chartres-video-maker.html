@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><title>샤르트르 창 영상 제작</title></head>
+<body>
+<canvas id="canvas" width="720" height="1280"></canvas>
+<p id="status">준비 중</p>
+<script>
+const canvas = document.querySelector('#canvas');
+const context = canvas.getContext('2d');
+const status = document.querySelector('#status');
+const image = new Image();
+image.src = 'chartres-north-rose.jpg';
+const scenes = [
+  ['사람들은 왜 이 창 앞에서', '오래 멈출까요?'],
+  ['프랑스 샤르트르 대성당', '북쪽 장미창'],
+  ['작은 색유리 조각들이 모여', '하나의 이야기를 만듭니다.'],
+  ['깊은 파랑과 붉은 빛', '서로 다른 색이 서로를 돋보이게 합니다.'],
+  ['원 안에 반복되는 모양', '복잡한 장면에 질서와 리듬을 더합니다.'],
+  ['빛과 색, 반복과 균형', '당신은 무엇이 가장 아름다운가요?'],
+  ['오늘 내 주변에서도', '마음에 드는 색과 형태를 찾아보세요.'],
+  ['사진 Eusebius · Wikimedia Commons', '퍼블릭 도메인 · 사진을 확대·편집했습니다.']
+];
+const duration = 48;
+const fps = 24;
+function render(seconds) {
+  const index = Math.min(scenes.length - 1, Math.floor(seconds / 6));
+  const phase = (seconds % 6) / 6;
+  context.fillStyle = '#101014';
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  const availableHeight = 1010;
+  const scale = Math.min(canvas.width / image.width, availableHeight / image.height) * (1.03 + phase * 0.07);
+  const width = image.width * scale;
+  const height = image.height * scale;
+  context.drawImage(image, (canvas.width - width) / 2, 44 + (availableHeight - height) / 2, width, height);
+  const gradient = context.createLinearGradient(0, 900, 0, 1210);
+  gradient.addColorStop(0, 'rgba(16,16,20,0)');
+  gradient.addColorStop(.55, 'rgba(16,16,20,.96)');
+  context.fillStyle = gradient;
+  context.fillRect(0, 900, 720, 310);
+  context.textAlign = 'center';
+  context.fillStyle = '#f7f3e9';
+  context.font = 'bold 36px "Malgun Gothic", sans-serif';
+  context.fillText(scenes[index][0], 360, 1102, 660);
+  context.font = '29px "Malgun Gothic", sans-serif';
+  context.fillStyle = '#ddd7c6';
+  context.fillText(scenes[index][1], 360, 1150, 660);
+  context.font = '19px "Malgun Gothic", sans-serif';
+  context.fillStyle = '#aaa596';
+  context.fillText('실제 사진 · 샤르트르 대성당, 프랑스', 360, 1238);
+}
+async function makeVideo() {
+  await image.decode();
+  const stream = canvas.captureStream(fps);
+  const types = ['video/mp4;codecs=avc1', 'video/webm;codecs=vp9', 'video/webm'];
+  const type = types.find(item => MediaRecorder.isTypeSupported(item));
+  if (!type) throw new Error('지원하는 영상 저장 형식이 없습니다.');
+  const recorder = new MediaRecorder(stream, {mimeType: type, videoBitsPerSecond: 2500000});
+  const chunks = [];
+  recorder.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
+  const complete = new Promise((resolve, reject) => {
+    recorder.onstop = resolve;
+    recorder.onerror = reject;
+  });
+  render(0);
+  recorder.start();
+  const start = performance.now();
+  await new Promise(resolve => {
+    function frame() {
+      const seconds = (performance.now() - start) / 1000;
+      render(Math.min(seconds, duration - 0.01));
+      if (seconds >= duration) resolve(); else setTimeout(frame, 1000 / fps);
+    }
+    frame();
+  });
+  recorder.stop();
+  await complete;
+  const blob = new Blob(chunks, {type});
+  const extension = type.startsWith('video/mp4') ? 'mp4' : 'webm';
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = `chartres-beauty.${extension}`;
+  link.click();
+  status.textContent = `완료: ${extension}, ${blob.size} bytes`;
+}
+makeVideo().catch(error => { status.textContent = `오류: ${error.message}`; });
+</script>
+</body>
+</html>
