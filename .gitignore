@@ -7,3 +7,7 @@ chartres-free-media/
 alhambra-free-media/
 kimbell-free-media/
 runtime/
+01-episodes/*/media/
+01-episodes/*/output/
+00-shared/music/*.flac
+*.tmp
